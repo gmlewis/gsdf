@@ -1,9 +1,6 @@
 fn gsdfPartialCircArray2D(p: vec2f, ncirc: f32, angle: f32, ninsm1: f32) -> vec4f {
-    // atan2(0,0) is undefined in WGSL and yields NaN on some drivers (e.g. Metal),
-    // which would poison the rotation indices. Any rotation maps the origin to
-    // itself, so index 0 is safe there and matches the CPU's Atan2(0,0)=0.
-    let atOrigin = p.x == 0.0 && p.y == 0.0;
-    let pangle = select(atan2(p.y, p.x), 0.0, atOrigin);
+    // atan2(0,0) is undefined in WGSL (NaN on Metal). Use 0 to match CPU (Go's Atan2).
+    let pangle = select(atan2(p.y, p.x), 0.0, all(p == vec2f(0.0)));
     var i = floor(pangle/angle);
     if (i < 0.0) {
         i = ncirc + i;

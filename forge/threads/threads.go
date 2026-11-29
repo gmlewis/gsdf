@@ -125,11 +125,8 @@ var y = length(p.xy);
 if (taper != 0.) {
 	y += p.z * atan(taper);
 }
-// atan2(0,0) is undefined in WGSL and yields NaN on some drivers (e.g. Metal),
-// which would poison theta and the whole distance. The CPU evaluator uses
-// math.Atan2(0,0)=0, so use 0 on the screw axis too.
-let atOrigin = p.x == 0.0 && p.y == 0.0;
-var theta = select(atan2(p.y, p.x), 0.0, atOrigin);
+// atan2(0,0) is undefined in WGSL (NaN on Metal). Use 0 to match CPU (Go's Atan2).
+var theta = select(atan2(p.y, p.x), 0.0, all(p.xy == vec2f(0.0)));
 var z = p.z + lead*theta/(2.*Pi);
 var sawt = (z + pitch/2.)/pitch;
 var saw = pitch*(sawt - floor(sawt)) - 0.5*pitch;
